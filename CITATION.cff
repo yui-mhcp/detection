@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this project in your work, please cite it as below."
+title: "detection: keras 3 object detection with YOLOv2 and EAST"
+abstract: >-
+  Object detection with keras 3 : YOLOv2 for general object detection and EAST for
+  scene-text detection, built on the shared `BaseModel` / `utils` foundation of the
+  yui-mhcp projects.
+authors:
+  - name: "yui"
+    email: "yui-mhcp@tutanota.com"
+type: software
+version: 1.0.0
+date-released: 2026-07-21
+license: AGPL-3.0-or-later
+url: "https://github.com/yui-mhcp"
+repository-code: "https://github.com/yui-mhcp/detection"
+keywords:
+  - deep-learning
+  - keras
+  - tensorflow
+  - pytorch
+  - tensorrt
+  - object-detection
+  - yolo
+  - east
+  - bounding-box

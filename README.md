@@ -1,48 +1,59 @@
 # :yum: Object detection
 
-Check the [CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) file to have a global overview of the latest modifications! :yum:
+![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+![License](https://img.shields.io/badge/licence-AGPL--3.0-green.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)
 
-**Important Note**: The EAST training procedure is not implemented yet for the current post-processing pipeline inspired from [this repo](https://github.com/SakuraRiven/EAST). It can still be used by using the available pretrained weights! :smile:
+Check the [CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) file to have a global overview of the latest updates! :yum:
+
+**Important Note**: The EAST training procedure is not implemented yet for the current post-processing pipeline inspired from [this repo](https://github.com/SakuraRiven/EAST). It can still be used with the available pretrained weights! :smile:
 
 ## Project structure
 
 ```bash
 ├── architectures            : utilities for model architectures
-│   ├── layers               : custom layer implementations
-│   ├── transformers         : transformer architecture implementations
-│   ├── common_blocks.py     : defines common blocks (e.g., Conv + BN + ReLU)
-│   ├── east_arch.py         : EAST architecture
-│   ├── generation_utils.py  : utilities for text and sequence generation
-│   ├── hparams.py           : hyperparameter management
-│   ├── simple_models.py     : defines classical models such as CNN / RNN / MLP and siamese
-│   └── yolo_arch.py         : YOLOv2 architecture
+│   ├── layers                   : custom layer implementations
+│   ├── transformers             : transformer architecture implementations
+│   ├── current_blocks.py        : defines common blocks (e.g., Conv + BN + ReLU)
+│   ├── east_arch.py             : EAST architecture
+│   ├── generation_utils.py      : utilities for text and sequence generation
+│   ├── hparams.py               : hyperparameter management
+│   ├── simple_models.py         : defines classical models such as CNN / RNN / MLP and siamese
+│   └── yolo_arch.py             : YOLOv2 architecture
 ├── custom_train_objects     : custom objects used in training / testing
-│   ├── callbacks            : callbacks loading and implementations
-│   ├── generators           : custom data generators
-│   ├── losses               : loss functions
-│   │   └── yolo_loss.py     : YOLO specific loss
-│   ├── metrics              : metrics loading and implementations
-│   ├── optimizers           : optimizer loading
-│   ├── checkpoint_manager.py: handle model checkpoint management (inspired from `tf.train.CheckpointManager`)
-│   └── history.py           : main History class to compute training statistics / track config
-├── loggers                  : logging utilities for tracking experiment progress
+│   ├── callbacks                : callbacks loading and implementations
+│   ├── generators               : custom data generators
+│   ├── losses                   : loss functions
+│   │   └── yolo_loss.py             : YOLO-specific loss
+│   ├── metrics                  : metrics loading and implementations
+│   ├── optimizers               : optimizer loading
+│   ├── checkpoint_manager.py    : handle model checkpoint management (inspired from `tf.train.CheckpointManager`)
+│   └── history.py               : main History class to compute training statistics / track config
+├── loggers                  : custom utilities for the `logging` module*
 ├── models                   : main directory for model classes
-│   ├── detection            : detector implementations
-│   │   ├── base_detector.py : abstract base class for all detectors
-│   │   ├── east.py          : EAST implementation for text detection
-│   │   └── yolo.py          : YOLOv2 implementation for general object detection
-│   ├── interfaces           : directories for interface classes
-│   └── weights_converter.py : utilities to convert weights between different models
-├── tests                    : unit and integration tests for model validation
-├── utils                    : utility functions for data processing and visualization
-├── detection.ipynb          : notebook demonstrating detection features
-├── example_yolo.ipynb       : specific example notebook for YOLO model
-├── LICENCE                  : project license file
-├── README.md                : this file
-└── requirements.txt         : required packages
+│   ├── core                     : the `BaseModel` foundation*
+│   │   ├── mixins                   : composable features mixed into `BaseModel` (audio / image / text / classification / processing / checkpoint / training)
+│   │   ├── utils                    : internal helpers (saving / migration / describe)
+│   │   └── base_model.py            : main `BaseModel` class assembling the mixins
+│   ├── detection                : detector implementations
+│   │   ├── base_detector.py         : abstract base class for all detectors
+│   │   ├── east.py                  : EAST implementation for scene-text detection
+│   │   └── yolo.py                  : YOLOv2 implementation for general object detection
+│   └── weights_converter.py     : utilities to convert weights between different models
+├── pretrained_models        : pretrained checkpoints (YOLOv2 COCO, EAST, ...)
+├── tests                    : `pytest` suite mirroring the `utils` / `loggers` and model tree*
+├── utils                    : shared data-processing / keras utilities (incl. `image/bounding_box`)*
+├── detection.ipynb              : notebook demonstrating the detection features
+├── example_yolo.ipynb           : specific example notebook for the YOLO model
+├── CHANGELOG.md                 : project-specific changelog
+├── CONTRIBUTING.md              : contribution guidelines
+├── INSTALLATION.md              : shared GPU environment installation guide
+├── LICENCE                      : project license file
+├── pyproject.toml               : project metadata, dependencies and tooling config
+└── README.md                    : this file
 ```
 
-Check [the main project](https://github.com/yui-mhcp/base_dl_project) for more information about the unextended modules / structure / main classes.
+\* The `loggers`, `utils`, `models/core`, `custom_train_objects`, `architectures` and most of the `tests` tree are the shared foundation maintained in the [data_processing](https://github.com/yui-mhcp/data_processing) and [base_dl_project](https://github.com/yui-mhcp/base_dl_project) repositories — check them for more information on these modules and the main classes.
 
 ## Available features
 
@@ -72,17 +83,70 @@ Available architectures:
 
 `Pretrained backend` for YOLO can be downloaded at [this link](https://drive.google.com/drive/folders/1lv0s8IAg1AWiiGq7o3H13TJnjp0K9Nh8?usp=sharing).
 
-The pretrained version of EAST can be downloaded [from this project](https://github.com/SakuraRiven/EAST). It should be stored in `pretrained_models/pretrained_weights/east_vgg16.pth` (`torch` is required to transfer the weights: `pip install torch`).
+The pretrained version of EAST can be downloaded [from this project](https://github.com/SakuraRiven/EAST). It should be stored in `pretrained_models/pretrained_weights/east_vgg16.pth` (`torch` is required to transfer the weights: `pip install -e .[torch]`).
 
 ## Installation and usage
 
-See [the installation guide](https://github.com/yui-mhcp/blob/master/INSTALLATION.md) for a step-by-step installation :smile:
+See [the installation guide](INSTALLATION.md) for a step-by-step setup of the shared GPU environment (NVIDIA driver, CUDA, `mamba` and the deep-learning backends) :smile:
 
-Here is a summary of the installation procedure, if you have a working python environment :
-1. Clone this repository: `git clone https://github.com/yui-mhcp/detection.git`
-2. Go to the root of this repository: `cd detection`
-3. Install requirements: `pip install -r requirements.txt`
-4. Open the `detection` notebook and follow the instructions!
+Here is a summary of the installation procedure, once your python environment is ready :
+1. Clone this repository : `git clone https://github.com/yui-mhcp/detection.git`
+2. Go to the root of this repository : `cd detection`
+3. Install the package with a backend : `pip install -e .[tf]` (or `pip install -e .[torch]`)
+4. Open the `detection` notebook and follow the instructions !
+
+Like `base_dl_project`, this project runs real models, so it needs a **keras backend**. The **image** stack (YOLOv2 + EAST both operate on images) is core and already bundled in the base install — you only pick the backend matching your setup :
+
+```bash
+pip install -e .[tf]         # keras + tensorflow
+pip install -e .[torch]      # keras + torch
+pip install -e .[keras]      # alias of [tf]
+
+# optional helpers :
+pip install -e .[datasets]   # utils/datasets (tensorflow-datasets, pandas)
+pip install -e .[dev]        # test tooling (pytest & plugins)
+```
+
+The backend is selected at runtime through the `KERAS_BACKEND` environment variable (e.g., `os.environ['KERAS_BACKEND'] = 'tensorflow'`), as shown at the top of the example notebooks.
+
+### Quickstart
+
+```python
+import os
+os.environ['KERAS_BACKEND'] = 'tensorflow'
+
+from models import get_pretrained
+from models.detection import detect
+
+# 1. Load a pretrained detector (the official YOLOv2 COCO weights are
+#    downloaded automatically on first use) ...
+model = get_pretrained('yolo_coco')
+print(model)
+
+# 2. ... and run detection on one or several images
+result = detect('lena.jpg', model = model)
+
+# Or use the top-level helper directly (loads the model for you) :
+detect('lena.jpg', model = 'yolo_coco')
+```
+
+See the `detection.ipynb` and `example_yolo.ipynb` notebooks for the full walkthrough (loading, detection, drawing boxes, streaming). :smile:
+
+### Testing
+
+The tests use [`pytest`](https://docs.pytest.org/) and live in the `tests/` directory, mirroring the `utils` / `loggers` and model tree.
+
+```bash
+pip install -e .[dev]        # pytest, pytest-cov, pytest-xdist, pytest-timeout
+
+pytest                       # run the whole suite
+pytest -n auto               # run in parallel (pytest-xdist)
+pytest -m "not slow"         # skip the slow / heavy tests
+pytest --cov                 # run with coverage report
+pytest tests/models          # run a single subpackage
+```
+
+Tests are annotated with markers (declared in `pyproject.toml`) so the suite adapts to your environment : the `tensorflow`, `torch`, `keras`, `cv2` and `gpu` markers are **auto-skipped** when the corresponding dependency (or hardware) is missing, meaning you can run the tests for the backend you installed without pulling every dependency.
 
 ## TO-DO list:
 
@@ -163,7 +227,7 @@ Contacts:
 - **Mail**: `yui-mhcp@tutanota.com`
 - **[Discord](https://discord.com)**: yui0732
 
-This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for details.
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENCE](LICENCE) file for details.
 
 This license allows you to use, modify, and distribute the code, as long as you include the original copyright and license notice in any copy of the software/source. Additionally, if you modify the code and distribute it, or run it on a server as a service, you must make your modified version available under the same license.
 
@@ -174,7 +238,7 @@ For more information about the AGPL-3.0 license, please visit [the official webs
 If you find this project useful in your work, please add this citation to give it more visibility! :yum:
 
 ```
-@misc{yui-mhcp
+@misc{yui-mhcp,
     author  = {yui},
     title   = {A Deep Learning projects centralization},
     year    = {2021},
