@@ -182,7 +182,7 @@ def TinyYoloBackend(input_shape,
     input_image = input_shape
     if isinstance(input_shape, int): input_shape = (input_shape, input_shape, 3)
     if isinstance(input_shape, tuple):
-        input_image = tf.keras.layers.Input(shape = input_shape, name = 'input_image')
+        input_image = layers.Input(shape = input_shape, name = 'input_image')
 
     # Layer 1
     x = Conv2DBN(
@@ -190,7 +190,7 @@ def TinyYoloBackend(input_shape,
         padding = 'same', use_bias = False,
 
         bnorm       = 'after', pooling = 'max', drop_rate = 0.,
-        activation  = 'leaky', activation_kwargs   = {'alpha' : 0.1},
+        activation  = 'leaky', activation_kwargs   = {'negative_slope' : 0.1},
 
         name = 'conv_1'
     )
@@ -202,7 +202,7 @@ def TinyYoloBackend(input_shape,
             padding = 'same', use_bias = False,
 
             bnorm       = 'after', pooling = 'max', drop_rate = 0.,
-            activation  = 'leaky', activation_kwargs   = {'alpha' : 0.1},
+            activation  = 'leaky', activation_kwargs   = {'negative_slope' : 0.1},
 
             name = 'conv_{}'.format(i+2)
         )
@@ -213,7 +213,7 @@ def TinyYoloBackend(input_shape,
 
         bnorm       = 'after', drop_rate = 0.,
         pooling = 'max', pool_strides = (1,1), pool_padding = 'same',
-        activation  = 'leaky', activation_kwargs   = {'alpha' : 0.1},
+        activation  = 'leaky', activation_kwargs   = {'negative_slope' : 0.1},
 
         name = 'conv_6'
     )
@@ -224,12 +224,12 @@ def TinyYoloBackend(input_shape,
             x, filters = 1024, kernel_size = (3,3), padding = 'same', use_bias = False,
 
             bnorm       = 'after', pooling = None, drop_rate = 0.,
-            activation  = 'leaky', activation_kwargs   = {'alpha' : 0.1},
+            activation  = 'leaky', activation_kwargs   = {'negative_slope' : 0.1},
 
             name = 'conv_{}'.format(i+7)
         )
     
-    model = tf.keras.Model(inputs = input_image, outputs = x, name = name)
+    model = keras.Model(inputs = input_image, outputs = x, name = name)
 
     if weight_path is not None and os.path.exists(weight_path):
         logger.info('Loading backend weights from {}'.format(weight_path))
@@ -275,8 +275,9 @@ def YOLO(feature_extractor,
 
     if randomize:
         # initialize the weights of the detection layer
-        layer = model.layers[-2]
+        layer = model.get_layer('detection_layer')
         kernel, bias = layer.get_weights()
+        grid_h, grid_w = layer.output.shape[1 : 3]
 
         new_kernel = np.random.normal(size = kernel.shape)  / (grid_h * grid_w)
         new_bias   = np.random.normal(size = bias.shape)    / (grid_h * grid_w)

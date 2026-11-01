@@ -2,9 +2,9 @@
 
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
 ![License](https://img.shields.io/badge/licence-AGPL--3.0-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)
+![Version](https://img.shields.io/badge/version-1.1.0-orange.svg)
 
-Check the [CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) file to have a global overview of the latest updates! :yum:
+Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project, and the [global CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) for a cross-project overview ! :yum:
 
 **Important Note**: The EAST training procedure is not implemented yet for the current post-processing pipeline inspired from [this repo](https://github.com/SakuraRiven/EAST). It can still be used with the available pretrained weights! :smile:
 
@@ -44,13 +44,15 @@ Check the [CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.m
 ├── tests                    : `pytest` suite mirroring the `utils` / `loggers` and model tree*
 ├── utils                    : shared data-processing / keras utilities (incl. `image/bounding_box`)*
 ├── detection.ipynb              : notebook demonstrating the detection features
-├── example_yolo.ipynb           : specific example notebook for the YOLO model
+├── example_yolo.ipynb           : end-to-end YOLOv2 training example (dataset, augmentation, training, evaluation, streaming)
 ├── CHANGELOG.md                 : project-specific changelog
+├── CITATION.cff                 : citation metadata
 ├── CONTRIBUTING.md              : contribution guidelines
 ├── INSTALLATION.md              : shared GPU environment installation guide
 ├── LICENCE                      : project license file
 ├── pyproject.toml               : project metadata, dependencies and tooling config
-└── README.md                    : this file
+├── README.md                    : this file
+└── __version__.py               : single-source project version
 ```
 
 \* The `loggers`, `utils`, `models/core`, `custom_train_objects`, `architectures` and most of the `tests` tree are the shared foundation maintained in the [data_processing](https://github.com/yui-mhcp/data_processing) and [base_dl_project](https://github.com/yui-mhcp/base_dl_project) repositories — check them for more information on these modules and the main classes.
@@ -130,7 +132,7 @@ result = detect('lena.jpg', model = model)
 detect('lena.jpg', model = 'yolo_coco')
 ```
 
-See the `detection.ipynb` and `example_yolo.ipynb` notebooks for the full walkthrough (loading, detection, drawing boxes, streaming). :smile:
+See the `detection.ipynb` notebook for the full walkthrough (loading, detection, drawing boxes, streaming), and the `example_yolo.ipynb` notebook for an end-to-end `YOLOv2` training on the `kangaroo` toy dataset (with box-safe data augmentation : `augment_methods` / `augment_prct` in `fit`). :smile:
 
 ### Testing
 
@@ -160,6 +162,7 @@ Tests are annotated with markers (declared in `pyproject.toml`) so the suite ada
 - [x] Keras 3 support
 - [x] Convert the pretrained models to be compatible with Keras 3
 - [x] Make comprehensive comparison example between NMS and LANMS
+- [x] Make the `YOLOv2` training work end-to-end (`example_yolo` notebook), with data augmentation
 
 ## Difference between `detection` and `segmentation`
 

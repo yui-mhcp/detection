@@ -103,7 +103,7 @@ class YoloLoss(LossWithMultipleOutputs):
         # and the IoU of the predicted box is lower than 0.6
         # if the predicted box has an IoU greater than 0.6, we do not consider this prediction
         # in the no-object loss (even though no object was expected at this position)
-        no_object_mask  = (1. - mask) * K.cast(true_ious < 0.6, mask.dtype)
+        no_object_mask  = (1. - mask) * K.cast(best_ious < 0.6, mask.dtype)
         
         conf_mask = no_object_mask * self.no_object_scale + mask * self.object_scale
         

@@ -2,6 +2,24 @@
 
 This file tracks the major updates of the [detection](https://github.com/yui-mhcp/detection) project. For the global, cross-project overview of all the `yui-mhcp` repositories, see the [central CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) :smile:
 
+## [v1.1.0] - 01/11/2026 - November update ! :yum:
+
+Minor release : the `YOLOv2` training works end-to-end ! :smile:
+
+### Major updates
+
+- The `example_yolo` notebook is now functional end-to-end : dataset loading (`kangaroo` toy dataset), box-safe data augmentation (`augment_methods` / `augment_prct` in `fit`), training, evaluation, prediction and streaming
+- **[BREAKING CHANGE]** The `YOLO` training target has been refactored : the encoding is performed by `encode_output` (`get_output` is replaced by `encode_boxes`), and the target now stores the class index instead of a one-hot vector (shape `(grid_h, grid_w, nb_box, 6)` : `x, y, w, h, confidence, class index`). The `YOLOLoss` has been updated accordingly
+- The shared `utils` / `loggers` / `models/core` foundation has been synced (see the [data_processing CHANGELOG](https://github.com/yui-mhcp/data_processing/blob/main/CHANGELOG.md) and the [base_dl_project CHANGELOG](https://github.com/yui-mhcp/base_dl_project/blob/main/CHANGELOG.md)) : new `image_augmentation` module, `Tokenizer` support of `transformers 5`, new `TensorRTLLMAPIRuntime` (TensorRT-LLM `LLM API`), new append-only `JSONLDatabase`, `keras 3.16` compatibility and an extended test suite
+
+### Minor updates
+
+- `keras 3.16` compatibility of the shared `architectures` : the RNN masking is explicitly re-enabled (`enable_rnn_masking`), `backend_rnn` resolves the moved `keras.src.backend.rnn` module, and the masks are handled through `get_keras_mask` / `set_keras_mask` instead of the private `_keras_mask` attribute
+
+### Bugs fixed
+
+- `pip install -e .` works again with the recent `setuptools` versions : the `License ::` classifier, superseded by the PEP 639 `license` expression (`AGPL-3.0-or-later`), has been removed from the `pyproject.toml`
+
 ## [v1.0.0] - 21/07/2026 - Major refactoring release ! :yum:
 
 First tagged release (`v1.0.0`) following a large refactoring of the detection models, built on top of the shared `BaseModel` core (see the [base_dl_project CHANGELOG](https://github.com/yui-mhcp/base_dl_project/blob/main/CHANGELOG.md)) and the shared `utils` / `loggers` socle (see the [data_processing CHANGELOG](https://github.com/yui-mhcp/data_processing/blob/main/CHANGELOG.md)) !
