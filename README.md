@@ -2,7 +2,9 @@
 
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
 ![License](https://img.shields.io/badge/licence-AGPL--3.0-green.svg)
-![Version](https://img.shields.io/badge/version-1.1.0-orange.svg)
+![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)
+
+> :warning: **Read-only copy** : this repository is a copy of [companion](https://github.com/yui-mhcp/companion), the main `yui-mhcp` project, specialized in object / text detection. It is updated at each release, and keeps its own documentation, notebooks and learning resources. Please open your issues and pull requests in [companion](https://github.com/yui-mhcp/companion/issues) ! :smile:
 
 Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project, and the [global CHANGELOG](https://github.com/yui-mhcp/yui-mhcp/blob/main/CHANGELOG.md) for a cross-project overview ! :yum:
 
@@ -41,6 +43,7 @@ Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project,
 │   │   └── yolo.py                  : YOLOv2 implementation for general object detection
 │   └── weights_converter.py     : utilities to convert weights between different models
 ├── pretrained_models        : pretrained checkpoints (YOLOv2 COCO, EAST, ...)
+├── runtimes                 : model runtimes (`keras`, `transformers`, `ONNX`, `TensorRT`, `TensorRT-LLM` and `llama.cpp`)*
 ├── tests                    : `pytest` suite mirroring the `utils` / `loggers` and model tree*
 ├── utils                    : shared data-processing / keras utilities (incl. `image/bounding_box`)*
 ├── detection.ipynb              : notebook demonstrating the detection features
@@ -55,7 +58,7 @@ Check the [CHANGELOG](CHANGELOG.md) file for the latest updates of this project,
 └── __version__.py               : single-source project version
 ```
 
-\* The `loggers`, `utils`, `models/core`, `custom_train_objects`, `architectures` and most of the `tests` tree are the shared foundation maintained in the [data_processing](https://github.com/yui-mhcp/data_processing) and [base_dl_project](https://github.com/yui-mhcp/base_dl_project) repositories — check them for more information on these modules and the main classes.
+\* The `loggers`, `runtimes`, `utils`, `models/core`, `custom_train_objects`, `architectures` and most of the `tests` tree are the shared foundation maintained in [companion](https://github.com/yui-mhcp/companion) — check the [data_processing](https://github.com/yui-mhcp/data_processing) and [base_dl_project](https://github.com/yui-mhcp/base_dl_project) repositories for more information on these modules and the main classes.
 
 ## Available features
 
@@ -117,18 +120,18 @@ The backend is selected at runtime through the `KERAS_BACKEND` environment varia
 import os
 os.environ['KERAS_BACKEND'] = 'tensorflow'
 
-from models import get_pretrained
 from models.detection import detect
+from models.detection.yolo import YOLO, COCO_CONFIG
 
-# 1. Load a pretrained detector (the official YOLOv2 COCO weights are
-#    downloaded automatically on first use) ...
-model = get_pretrained('yolo_coco')
+# 1. Create the detector : the official YOLOv2 COCO weights are downloaded (~200Mb)
+#    and converted, then saved in `pretrained_models/yolo_coco` ...
+model = YOLO.from_darknet_pretrained('yolov2.weights', name = 'yolo_coco', ** COCO_CONFIG)
 print(model)
 
 # 2. ... and run detection on one or several images
 result = detect('lena.jpg', model = model)
 
-# Or use the top-level helper directly (loads the model for you) :
+# Once created, the model can simply be given by its name :
 detect('lena.jpg', model = 'yolo_coco')
 ```
 
